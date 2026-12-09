@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <title>TaskFlow</title>
+</head>
+<body>
+  <h1>TaskFlow</h1>
+  <input id="t" placeholder="Nouvelle tâche"/>
+  <button onclick="add()">Ajouter</button>
+  <ul id="l"></ul>
+
+  <script>
+    async function load() {
+      const r = await fetch('/api/tasks');
+      const items = await r.json();
+      const ul = document.getElementById('l');
+      ul.innerHTML = '';
+      for (const x of items) {
+        const li = document.createElement('li');
+        li.textContent = `${x.title} [${x.status}]`;
+        ul.appendChild(li);
+      }
+    }
+
+    async function add() {
+      const t = document.getElementById('t').value.trim();
+      if (!t) return;
+      await fetch('/api/tasks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: t, description: '' })
+      });
+      document.getElementById('t').value = '';
+      load();
+    }
+
+    load();
+  </script>
+</body>
+</html>
